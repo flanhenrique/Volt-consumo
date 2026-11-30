@@ -15,7 +15,10 @@ begin
  update vision_private.jobs set available_at=now() where id=j.id;
  select * into j from vision_private.claim_job();
  if j.attempts<>2 then raise exception 'attempt count'; end if;
- update vision_private.jobs set lease_until=now()-interval '1 second' where id=j.id;
+ update vision_private.jobs set lease_until=clock_timestamp()+interval '100 milliseconds' where id=j.id;
+ perform pg_sleep(0.2);
+ if vision_private.complete_job(j.id,j.lease_token,'expired') then raise exception 'expired lease accepted inside transaction'; end if;
+ if vision_private.fail_job(j.id,j.lease_token) then raise exception 'expired lease could reschedule inside transaction'; end if;
  select * into j from vision_private.claim_job();
  if j.attempts<>3 then raise exception 'expired lease not reclaimed'; end if;
  if vision_private.complete_job(j.id,token,'stale') then raise exception 'stale lease accepted'; end if;

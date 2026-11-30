@@ -26,7 +26,7 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname);
     const asset = assets.get(pathname);
     if (!asset) throw new Error("Not found");
-    send(response, 200, asset.contentType, asset.body, request.method);
+    send(response, 200, asset.contentType, asset.body, request.method, pathname);
   } catch {
     send(response, 404, "text/plain; charset=utf-8", Buffer.from("Not found\n"), request.method);
   }
@@ -35,11 +35,12 @@ const server = createServer(async (request, response) => {
 server.listen(port, "127.0.0.1");
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => server.close(() => process.exit(0)));
 
-function send(response, status, contentType, body, method) {
+function send(response, status, contentType, body, method, pathname) {
   response.writeHead(status, {
     "Cache-Control": "no-store",
     "Content-Length": body.length,
-    "Content-Type": contentType
+    "Content-Type": contentType,
+    ...(pathname === "/src/invoice-ocr-runtime.js" ? { "Access-Control-Allow-Origin": "*" } : {})
   });
   response.end(method === "HEAD" ? undefined : body);
 }

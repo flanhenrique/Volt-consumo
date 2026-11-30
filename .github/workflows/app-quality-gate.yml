@@ -17,7 +17,7 @@ concurrency:
 jobs:
   static:
     name: Static, DOM, import and vendor integrity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +54,7 @@ jobs:
 
   ios-shell:
     name: iPhone WebKit fullscreen shell
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -62,7 +62,7 @@ jobs:
         with:
           node-version: "24"
       - name: Install test runtime
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install WebKit
         run: npx playwright install --with-deps webkit
       - name: Validate iPhone viewport and gestures
@@ -81,7 +81,7 @@ jobs:
   browser:
     name: Browser startup and Service Worker
     needs: static
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -89,7 +89,7 @@ jobs:
         with:
           node-version: "24"
       - name: Install test runtime
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install Chromium and WebKit
         run: npx playwright install --with-deps chromium webkit
       - name: Run browser acceptance suite

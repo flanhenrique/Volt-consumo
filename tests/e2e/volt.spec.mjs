@@ -38,6 +38,7 @@ async function assertMaintenanceRemoved(page) {
 async function signIn(page) {
   await page.goto("/");
   await assertMaintenanceRemoved(page);
+  await expect(page.locator("html")).toHaveAttribute("data-startup-status", "SIGNED_OUT");
   await page.locator("#login-email").fill("ana@volt.test");
   await page.locator("#login-password").fill("senha-segura-123");
   await page.locator("#login-form").getByRole("button", { name: "Entrar" }).click();
@@ -124,6 +125,7 @@ test("Login permanece visível até a Home estar pronta", async ({ page }) => {
       window.__voltTransitionSurfaces.push({ status: event.detail.status, visible });
     });
   });
+  await expect(page.locator("html")).toHaveAttribute("data-startup-status", "SIGNED_OUT");
   await page.locator("#login-email").fill("ana@volt.test");
   await page.locator("#login-password").fill("senha-segura-123");
   await page.locator("#login-submit").click();

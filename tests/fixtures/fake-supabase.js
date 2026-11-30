@@ -134,6 +134,25 @@
     }
   };
 
+  // The billing workflow uses PostgREST directly rather than the Supabase client.
+  const fetchReal = window.fetch.bind(window);
+  const billingTables = new Set([
+    "consumer_units", "billing_cycles", "unit_meter_readings", "bills", "bill_components",
+    "reconciliations", "bill_estimates", "regulatory_rules", "regulatory_profiles",
+    "rule_applications", "bill_extractions"
+  ]);
+  window.fetch = (input, options) => {
+    const request = new Request(input, options);
+    const url = new URL(request.url);
+    if (!url.hostname.endsWith(".supabase.co")) return fetchReal(input, options);
+    const table = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
+    if (request.method === "GET" && billingTables.has(table)
+      && request.headers.get("authorization") === "Bearer token-e2e") {
+      return resolveData(Response.json(tables[table] ?? []));
+    }
+    return Promise.reject(new Error(`Unexpected request to Supabase fixture: ${request.method} ${url.pathname}`));
+  };
+
   window.__voltFake = { tables, getSession: () => session };
   window.supabase = { createClient: () => client };
 })();

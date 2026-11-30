@@ -25,6 +25,14 @@ begin
  if not vision_private.complete_job(j.id,j.lease_token,'REVIEW_REQUIRED') then raise exception 'complete failed'; end if;
  select count(*) into n from vision_private.results where job_id=j.id;
  if n<>1 then raise exception 'audit count'; end if;
+ insert into vision_private.jobs(organization_id,consumer_unit_id,photo_id,object_path,engine_version)
+ values(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'invalid.png','tesseract-psm11-v2');
+ select * into j from vision_private.claim_job();
+ if vision_private.complete_job(j.id,gen_random_uuid(),'REJECTED',true) then raise exception 'wrong token could reject'; end if;
+ if not vision_private.complete_job(j.id,j.lease_token,'REJECTED',true) then raise exception 'rejection failed'; end if;
+ if not exists(select 1 from vision_private.jobs where id=j.id and status='rejected' and attempts=1 and lease_token is null) then raise exception 'rejection state'; end if;
+ if not exists(select 1 from vision_private.results where job_id=j.id and raw_ocr='REJECTED') then raise exception 'rejection audit missing'; end if;
+ if exists(select 1 from vision_private.claim_job()) then raise exception 'terminal rejection was reclaimed'; end if;
  if has_schema_privilege('anon','vision_private','USAGE') or has_schema_privilege('authenticated','vision_private','USAGE') then raise exception 'schema exposed'; end if;
 end $$;
 rollback;

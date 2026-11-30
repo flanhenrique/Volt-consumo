@@ -34,18 +34,19 @@ public final class VoltVision {
             } catch (Exception e) { System.err.println("Scan failed"); }
         }, 0, 60, TimeUnit.SECONDS);
     }
-    static void process(Path image, Path audit) throws Exception {
+    static boolean process(Path image, Path audit) throws Exception {
         String name = image.getFileName().toString();
-        if (!NAME.matcher(name).matches() || !Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) return;
-        if (Files.size(image) > MAX_IMAGE_BYTES) return;
+        if (!NAME.matcher(name).matches() || !Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) return false;
+        if (Files.size(image) > MAX_IMAGE_BYTES) return false;
         byte[] data;
         try (var input = Files.newInputStream(image, LinkOption.NOFOLLOW_LINKS)) {
             data = input.readNBytes(MAX_IMAGE_BYTES + 1);
         }
-        if (data.length == 0 || data.length > MAX_IMAGE_BYTES) return;
+        if (data.length == 0 || data.length > MAX_IMAGE_BYTES) return false;
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
         Path result = audit.resolve(name + "." + hash + ".v2.txt");
-        if (Files.exists(result) || !isDecodableImage(data, name)) return;
+        if (Files.exists(result)) return true;
+        if (!isDecodableImage(data, name)) return false;
         Path copy = Files.createTempFile(audit, "image-", ".img");
         Path output = Files.createTempFile(audit, "ocr-", ".tmp");
         Path record = Files.createTempFile(audit, "audit-", ".tmp");
@@ -62,6 +63,7 @@ public final class VoltVision {
             }
             Files.writeString(record, "status=REVIEW_REQUIRED\nengine=tesseract-psm11-v2\nsha256=" + hash + "\nraw_ocr:\n" + raw);
             Files.move(record, result, StandardCopyOption.ATOMIC_MOVE);
+            return true;
         } finally {
             if (process != null && process.isAlive()) {
                 process.destroyForcibly();

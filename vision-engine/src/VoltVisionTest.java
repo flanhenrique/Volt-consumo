@@ -49,7 +49,7 @@ public class VoltVisionTest {
  }
 
  private static void assertRejected(Path image, Path audit) throws Exception {
-  VoltVision.process(image, audit);
+  if (VoltVision.process(image, audit)) throw new AssertionError("Invalid image was accepted");
   try (var entries = Files.list(audit)) {
    if (entries.count() != 2) throw new AssertionError("Unexpected audit record for invalid image");
   }

@@ -10,7 +10,7 @@ create table vision_private.jobs (
  photo_id uuid not null,
  object_path text not null,
  engine_version text not null,
- status text not null default 'pending' check (status in ('pending','processing','review','failed')),
+ status text not null default 'pending' check (status in ('pending','processing','review','rejected','failed')),
  attempts integer not null default 0 check (attempts between 0 and 3),
  available_at timestamptz not null default now(),
  lease_until timestamptz,
@@ -44,10 +44,10 @@ begin
  lease_until=clock_timestamp()+interval '5 minutes',lease_token=gen_random_uuid()
  from candidate c where j.id=c.id returning j.*;
 end; $$;
-create function vision_private.complete_job(p_id uuid,p_token uuid,p_raw text) returns boolean
+create function vision_private.complete_job(p_id uuid,p_token uuid,p_raw text,p_rejected boolean default false) returns boolean
 language plpgsql security invoker set search_path = '' as $$
 begin
- update vision_private.jobs set status='review',lease_until=null,lease_token=null
+ update vision_private.jobs set status=case when p_rejected then 'rejected' else 'review' end,lease_until=null,lease_token=null
  where id=p_id and lease_token=p_token and status='processing' and lease_until>clock_timestamp();
  if not found then return false; end if;
  insert into vision_private.results(job_id,raw_ocr) values(p_id,p_raw);

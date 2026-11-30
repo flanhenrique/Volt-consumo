@@ -59,20 +59,23 @@ public final class QueueWorker {
     });
     byte[] data;
     try {data=future.get(30,java.util.concurrent.TimeUnit.SECONDS);} finally {future.cancel(true);}
-    if(data.length==0 || data.length>VoltVision.MAX_IMAGE_BYTES) throw new java.io.IOException("Invalid size");
+    if (data.length == 0 || data.length > VoltVision.MAX_IMAGE_BYTES) {
+     complete(c, id, lease, "status=REJECTED\nreason=invalid_image_size", true);
+     return true;
+    }
     Files.write(image,data);
    }
-   VoltVision.process(image,audit);
+   if (!VoltVision.process(image, audit)) {
+    complete(c, id, lease, "status=REJECTED\nreason=invalid_image", true);
+    return true;
+   }
    String raw;
    try(var files=Files.list(audit)) {
     Path result=files.filter(p->p.getFileName().toString().endsWith(".v2.txt")).findFirst().orElseThrow();
     raw=Files.readString(result);
    }
    if(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>32768) throw new java.io.IOException("Audit too large");
-   try(PreparedStatement p=c.prepareStatement("select vision_private.complete_job(?,?,?)")) {
-    p.setQueryTimeout(15);p.setObject(1,id);p.setObject(2,lease);p.setString(3,raw);
-    try(ResultSet r=p.executeQuery()){if(!r.next()||!r.getBoolean(1)) throw new SQLException("Lease expired");}
-   }
+   complete(c, id, lease, raw, false);
   } catch(Exception e) {
    try(PreparedStatement p=c.prepareStatement("select vision_private.fail_job(?,?)")){
     p.setQueryTimeout(15);p.setObject(1,id);p.setObject(2,lease);p.execute();
@@ -84,5 +87,18 @@ public final class QueueWorker {
    }
   }
   return true;
+ }
+
+ private static void complete(Connection connection, UUID id, UUID lease, String raw, boolean rejected) throws SQLException {
+  try (PreparedStatement statement = connection.prepareStatement("select vision_private.complete_job(?,?,?,?)")) {
+   statement.setQueryTimeout(15);
+   statement.setObject(1, id);
+   statement.setObject(2, lease);
+   statement.setString(3, raw);
+   statement.setBoolean(4, rejected);
+   try (ResultSet result = statement.executeQuery()) {
+    if (!result.next() || !result.getBoolean(1)) throw new SQLException("Lease expired");
+   }
+  }
  }
 }

@@ -66,11 +66,11 @@ jobs:
           trap 'touch "$sync_dir/release"; wait "$first_pid" || true' EXIT
           timeout 10 bash -c 'until test -f "$VISION_TEST_SYNC/claimed"; do sleep 0.1; done'
           second=$(PGOPTIONS='-c statement_timeout=5000' "${psql[@]}" -c 'select id from vision_private.claim_job()')
-          first=$(cat "$sync_dir/first")
-          test -n "$first" && test -n "$second" && test "$first" != "$second"
           touch "$sync_dir/release"
           wait "$first_pid"
           trap - EXIT
+          first=$(cat "$sync_dir/first")
+          [[ -n "$first" && -n "$second" && "$first" != "$second" ]]
           test "$("${psql[@]}" -c "select count(*) from vision_private.jobs where status='processing' and attempts=1")" = 2
       - run: docker build -t volt-vision:test vision-engine
       - run: docker run --rm volt-vision:test VoltVisionTest

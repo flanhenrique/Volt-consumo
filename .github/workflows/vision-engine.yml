@@ -15,5 +15,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: javac -Xlint:all -d /tmp/volt-vision vision-engine/src/VoltVision.java
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core
+      - run: javac -Xlint:all -d /tmp/volt-vision vision-engine/src/*.java
+      - run: java -Djava.awt.headless=true -cp /tmp/volt-vision VoltVisionTest
       - run: docker build -t volt-vision:test vision-engine

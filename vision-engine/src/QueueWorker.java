@@ -55,11 +55,11 @@ public final class QueueWorker {
    try(var stream=response.body()) {
     if(response.statusCode()!=200) throw new java.io.IOException("Storage download rejected");
     var future=java.util.concurrent.CompletableFuture.supplyAsync(()->{
-     try{return stream.readNBytes(10_000_001);}catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
+     try{return stream.readNBytes(VoltVision.MAX_IMAGE_BYTES + 1);}catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
     });
     byte[] data;
     try {data=future.get(30,java.util.concurrent.TimeUnit.SECONDS);} finally {future.cancel(true);}
-    if(data.length==0 || data.length>10_000_000) throw new java.io.IOException("Invalid size");
+    if(data.length==0 || data.length>VoltVision.MAX_IMAGE_BYTES) throw new java.io.IOException("Invalid size");
     Files.write(image,data);
    }
    VoltVision.process(image,audit);

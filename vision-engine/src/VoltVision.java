@@ -4,9 +4,16 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.concurrent.*;
 import java.util.regex.Pattern;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Locale;
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 public final class VoltVision {
+    static final int MAX_IMAGE_BYTES = 10_000_000;
+    private static final int MAX_IMAGE_SIDE = 12_000;
+    private static final long MAX_IMAGE_PIXELS = 20_000_000L;
     private static final Pattern NAME = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(png|jpg|jpeg)", Pattern.CASE_INSENSITIVE);
     public static void main(String[] args) throws Exception {
         if (args.length != 2) throw new IllegalArgumentException("inbox audit");
@@ -30,28 +37,15 @@ public final class VoltVision {
     static void process(Path image, Path audit) throws Exception {
         String name = image.getFileName().toString();
         if (!NAME.matcher(name).matches() || !Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) return;
-        if (Files.size(image) > 10_000_000) return;
+        if (Files.size(image) > MAX_IMAGE_BYTES) return;
         byte[] data;
         try (var input = Files.newInputStream(image, LinkOption.NOFOLLOW_LINKS)) {
-            data = input.readNBytes(10_000_001);
+            data = input.readNBytes(MAX_IMAGE_BYTES + 1);
         }
-        if (data.length > 10_000_000) return;
-        try (var stream = javax.imageio.ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(data))) {
-            if (stream == null) return;
-            var readers = javax.imageio.ImageIO.getImageReaders(stream);
-            if (!readers.hasNext()) return;
-            var reader = readers.next();
-            try {
-                reader.setInput(stream, true, true);
-                String format = reader.getFormatName();
-                if (!format.equalsIgnoreCase("png") && !format.equalsIgnoreCase("jpeg")) return;
-                int w = reader.getWidth(0), h = reader.getHeight(0);
-                if (w <= 0 || h <= 0 || (long) w * h > 20_000_000L) return;
-            } finally { reader.dispose(); }
-        }
+        if (data.length == 0 || data.length > MAX_IMAGE_BYTES) return;
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
         Path result = audit.resolve(name + "." + hash + ".v2.txt");
-        if (Files.exists(result)) return;
+        if (Files.exists(result) || !isDecodableImage(data, name)) return;
         Path copy = Files.createTempFile(audit, "image-", ".img");
         Path output = Files.createTempFile(audit, "ocr-", ".tmp");
         Path record = Files.createTempFile(audit, "audit-", ".tmp");
@@ -78,4 +72,34 @@ public final class VoltVision {
             Files.deleteIfExists(record);
         }
     }
+
+    private static boolean isDecodableImage(byte[] data, String name) {
+        String expected = name.toLowerCase(Locale.ROOT).endsWith(".png") ? "png" : "jpeg";
+        try (var stream = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
+            var readers = ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) return false;
+            var reader = readers.next();
+            try {
+                reader.setInput(stream, true, true);
+                if (!expected.equalsIgnoreCase(reader.getFormatName())) return false;
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width <= 0 || height <= 0 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE
+                    || (long) width * height > MAX_IMAGE_PIXELS) return false;
+
+                // Some decoders recover a partial image and emit a warning instead of throwing.
+                boolean[] warned = {false};
+                reader.addIIOReadWarningListener((source, warning) -> warned[0] = true);
+                var decoded = reader.read(0);
+                if (decoded == null) return false;
+                decoded.flush();
+                return !warned[0];
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException invalidImage) {
+            return false;
+        }
+    }
+
 }

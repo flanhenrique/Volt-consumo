@@ -51,7 +51,7 @@ test("A — usuário deslogado vê somente Login", async ({ page }) => {
   await expect(page.locator("#login-screen")).toBeVisible();
   await expect(page.locator("#dashboard")).toBeHidden();
   await expect(page.locator("#boot-screen")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Entrar no Volt" })).toBeVisible();
+  await expect(page.locator("#login-form").getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
 });
 
 test("B/D — sessão restaurada só revela Home consolidada", async ({ page }) => {
@@ -159,27 +159,51 @@ test("E — registrar leitura preserva a Home", async ({ page }) => {
   await expect(page.locator("#dashboard")).toBeVisible();
   await navigateTo(page, "readings");
   await page.locator("#page-readings [data-action='open-reading']").first().click();
-  await page.locator("#reading-type").selectOption("energy");
+  await page.getByRole("button", { name: "Registrar energia" }).click();
+  await page.locator('[data-reading-panel="type"]').getByRole("button", { name: "Continuar" }).click();
+  await page.locator('[data-reading-panel="capture"]').getByRole("button", { name: "Continuar" }).click();
   await page.locator("#reading-value").fill("1130");
   await page.locator("#reading-date").fill("2026-08-10T12:00");
   await page.locator("#reading-reviewed").check();
   await page.locator("#reading-form").getByRole("button", { name: "Confirmar leitura" }).click();
-  await expect(page.locator("#reading-dialog")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#reading-complete-summary")).toContainText("1130 kWh");
+  expect(await page.evaluate(() => window.__voltFake.tables.beta_meter_readings.at(-1)?.value)).toBe(1130);
+  await page.getByRole("button", { name: "Concluir", exact: true }).click();
+  await expect(page.locator("#reading-dialog")).toBeHidden();
   await navigateTo(page, "home");
   await expect(page.locator("#home-energy-consumption")).not.toHaveText("");
   await expect(page.locator("#dashboard")).toBeVisible();
 });
 
-test("OCR é lazy, mostra preview e exige revisão humana", async ({ page }) => {
-  await page.goto("/?session=user");
-  await assertMaintenanceRemoved(page);
-  await expect(page.locator("#dashboard")).toBeVisible();
-  await page.locator("[data-action='open-reading']:visible").first().click();
-  await page.locator("#reading-photo").setInputFiles({ name: "medidor.png", mimeType: "image/png", buffer: onePixelPng });
-  await expect(page.locator("#meter-preview")).toBeVisible();
-  await expect(page.locator("#ocr-message")).toContainText(/revise|Digite|disponível/i);
-  await expect(page.locator("#reading-value")).toHaveValue("");
-  await expect(page.locator("#reading-reviewed")).not.toBeChecked();
+test.describe("OCR local isolado", () => {
+  // Playwright's worker-blocking script cannot read Navigator.serviceWorker inside the sandboxed iframe.
+  test.use({ serviceWorkers: "allow" });
+  test("OCR é lazy, mostra preview e exige revisão humana", async ({ page }) => {
+    await page.route("https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js", (route) => route.fulfill({
+      contentType: "application/javascript",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: 'globalThis.Tesseract = { createWorker: async () => ({ recognize: async () => ({ data: { text: "" } }) }) };'
+    }));
+    const ocrRequests = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/src/meter-ocr.js") ocrRequests.push(request.url());
+    });
+    await page.goto("/?session=user");
+    await assertMaintenanceRemoved(page);
+    await expect(page.locator("#dashboard")).toBeVisible();
+    await page.locator("[data-action='open-reading']:visible").first().click();
+    await page.getByRole("button", { name: "Registrar energia" }).click();
+    await page.locator('[data-reading-panel="type"]').getByRole("button", { name: "Continuar" }).click();
+    expect(ocrRequests).toHaveLength(0);
+    await page.locator("#reading-photo").setInputFiles({ name: "medidor.png", mimeType: "image/png", buffer: onePixelPng });
+    await expect(page.locator("#meter-preview")).toBeVisible();
+    await expect(page.locator("#ocr-message")).toContainText(/informe o valor manualmente|não encontrei uma leitura confiável/i);
+    expect(ocrRequests).toHaveLength(1);
+    await page.locator('[data-reading-panel="capture"]').getByRole("button", { name: "Continuar" }).click();
+    await expect(page.locator("#reading-value")).toBeVisible();
+    await expect(page.locator("#reading-value")).toHaveValue("");
+    await expect(page.locator("#reading-reviewed")).not.toBeChecked();
+  });
 });
 
 test("F — nome e e-mail persistem após reload", async ({ page }) => {
@@ -221,13 +245,15 @@ test("G — Usuários aparece por permissão e reabre sem destruir DOM", async (
   await expect(page.locator("#page-users")).toHaveAttribute("data-ownership-probe", "same-node");
 });
 
-test("H — Relatórios existe e permanece vazio", async ({ page }) => {
+test("H — Relatórios mostra a biblioteca e permite exportar", async ({ page }) => {
   await page.goto("/?session=user");
   await assertMaintenanceRemoved(page);
   await expect(page.locator("#dashboard")).toBeVisible();
   await navigateTo(page, "reports");
   await expect(page.locator("#page-reports")).toBeVisible();
-  await expect(page.locator("#page-reports")).toBeEmpty();
+  await expect(page.locator("#page-reports").getByRole("heading", { name: "Relatórios", exact: true })).toBeVisible();
+  await expect(page.locator("#page-reports").getByRole("heading", { name: "Relatórios disponíveis" })).toBeVisible();
+  await expect(page.locator("#page-reports [data-report-export]")).toBeEnabled();
 });
 
 test("Consumo, Alertas e Ajuda navegam com um único outlet", async ({ page }) => {

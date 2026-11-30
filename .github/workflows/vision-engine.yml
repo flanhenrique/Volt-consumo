@@ -30,7 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core postgresql-client
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core postgresql-client libpostgresql-jdbc-java
       - run: javac -Xlint:all -d /tmp/volt-vision vision-engine/src/*.java
       - run: java -Djava.awt.headless=true -cp /tmp/volt-vision VoltVisionTest
       - name: Queue integration test
@@ -40,6 +40,10 @@ jobs:
           psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated;'
           psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -f vision-engine/sql/queue-prototype.sql
           psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -f vision-engine/sql/queue-test.sql
+      - name: Worker integration with synthetic Storage and PostgreSQL
+        env:
+          PGPASSWORD: synthetic-test-only
+        run: java -Djava.awt.headless=true -cp /tmp/volt-vision:/usr/share/java/postgresql.jar QueueWorkerTest
       - name: Verify concurrent claims with separate PostgreSQL sessions
         env:
           PGPASSWORD: synthetic-test-only

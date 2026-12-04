@@ -35,6 +35,21 @@ export function getCycleContext(preference, now = new Date()) {
   };
 }
 
+export function getPastCycleRanges(context, earliestReading, now = new Date()) {
+  if (!Number.isFinite(Date.parse(earliestReading))) return [];
+  const ranges = [];
+  const cutoff = Math.min(context.current.start.getTime(), now.getTime());
+  let range = context.previous;
+  while (range.end >= new Date(earliestReading)) {
+    if (range.end.getTime() < cutoff) ranges.push(range);
+    const boundary = new Date(range.start.getTime() - 1);
+    const start = occurrenceOnOrBefore(boundary, context.preference.start);
+    const end = new Date(Math.min(occurrenceAfter(start, context.preference.end), boundary));
+    range = { start, end };
+  }
+  return ranges;
+}
+
 export function consumptionWithinCycle(readings, range) {
   const fixedConsumption = finiteOrNull(range?.fixedConsumption);
   if (fixedConsumption != null) return Math.max(0, fixedConsumption);

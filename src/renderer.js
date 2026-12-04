@@ -1,6 +1,6 @@
 import { calculateEnergyEstimate, calculateWaterEstimate } from "../packages/consumption-domain/browser/index.js?v=20260825.4";
 import { forecastEnergyBill } from "../packages/consumption-domain/browser/billing-engine.js?v=20260825.4";
-import { consumptionWithinCycle, getCycleContext } from "./cycles.js?v=20260825.4";
+import { consumptionWithinCycle, getCycleContext, getPastCycleRanges } from "./cycles.js?v=20260825.4";
 import { StartupStatus } from "./app-state.js?v=20260825.4";
 import { renderReports } from "./reports.js?v=20260825.4";
 
@@ -16,7 +16,7 @@ const REQUIRED_IDS = [
   "home-insight-title", "home-insight-body", "home-latest-readings", "home-consumption-chart", "home-distribution", "consumption-total", "consumption-cost",
   "consumption-forecast", "consumption-forecast-cost", "consumption-total-note", "consumption-forecast-note", "consumption-cost-note", "consumption-forecast-cost-note",
   "consumption-cycle-range", "consumption-cycle-days", "consumption-cycle-progress", "consumption-cycle-progress-fill", "consumption-last-reading", "consumption-confidence",
-  "consumption-chart", "consumption-chart-caption", "consumption-chart-note", "consumption-comparison", "consumption-insight-title", "consumption-insight-body", "readings-list", "readings-empty", "readings-last-energy", "readings-last-water",
+  "consumption-chart", "consumption-chart-period", "consumption-chart-caption", "consumption-chart-note", "consumption-comparison", "consumption-insight-title", "consumption-insight-body", "readings-list", "readings-empty", "readings-last-energy", "readings-last-water",
   "readings-last-energy-date", "readings-last-water-date", "readings-energy-delta", "readings-water-delta",
   "alerts-list", "alerts-empty", "alerts-count", "display-name", "account-email", "sidebar-display-name",
   "sidebar-email", "profile-initials", "mobile-profile-name", "mobile-profile-email", "mobile-profile-initials",
@@ -252,12 +252,7 @@ function renderConsumption(state, snapshot, byId) {
   confidence.textContent = `Confiança ${utility.quality.label.toLowerCase()}`;
   confidence.dataset.tone = utility.quality.tone;
 
-  byId("consumption-chart-caption").textContent = utility.cycle.label;
-  byId("consumption-chart-title").textContent = `${utilityLabel(type)} diário estimado`;
-  byId("consumption-chart-note").textContent = utility.quality.note;
-  const chartHost = byId("consumption-chart");
-  chartHost.replaceChildren(renderLineChart(utility.dailySeries, type, utility.targetDaily));
-  chartHost.dataset.empty = String(utility.dailySeries.length === 0);
+  renderCycleChart(state.view.consumptionPeriod, utility, byId);
 
   const rangeValue = utility.rateIntervals.length ? `${formatNumber(utility.minDaily, decimals)}–${formatNumber(utility.maxDaily, decimals)} ${unit}/dia` : "—";
   byId("consumption-comparison").replaceChildren(
@@ -272,6 +267,32 @@ function renderConsumption(state, snapshot, byId) {
   byId("consumption-insight-title").textContent = insight.title;
   byId("consumption-insight-body").textContent = insight.body;
   document.querySelectorAll("[data-consumption-type]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.consumptionType === type)));
+}
+
+function renderCycleChart(period, utility, byId) {
+  const { cycle, type, readings } = utility;
+  const earliest = Math.min(...readings.map((reading) => Date.parse(reading.date)).filter(Number.isFinite));
+  const ranges = Number.isFinite(earliest) ? getPastCycleRanges(cycle, new Date(earliest)) : [];
+  const date = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
+  const label = (range) => `${date.format(range.start)} a ${date.format(range.end)}`;
+  const options = [new Option("Ciclo atual", "cycle")];
+  for (const range of ranges) options.push(new Option(label(range), range.start.toISOString()));
+  const selected = ranges.find((range) => range.start.toISOString() === period);
+  const select = byId("consumption-chart-period");
+  if (Array.from(select.options).map((option) => option.value).join() !== options.map((option) => option.value).join()
+    || Array.from(select.options).some((option, index) => option.text !== options[index]?.text)) {
+    select.replaceChildren(...options);
+  }
+  select.value = selected ? period : "cycle";
+  const series = selected ? buildDailyAverageSeries(readings, selected) : utility.dailySeries;
+  byId("consumption-chart-caption").textContent = selected ? label(selected) : cycle.label;
+  byId("consumption-chart-title").textContent = `${utilityLabel(type)} diário estimado`;
+  byId("consumption-chart-note").textContent = selected
+    ? "O gráfico distribui o consumo entre as datas das leituras registradas."
+    : utility.quality.note;
+  const chartHost = byId("consumption-chart");
+  chartHost.replaceChildren(renderLineChart(series, type, selected ? 0 : utility.targetDaily));
+  chartHost.dataset.empty = String(series.length === 0);
 }
 
 function renderReadings(state, snapshot, byId) {

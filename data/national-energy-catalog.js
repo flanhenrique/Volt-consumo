@@ -4,7 +4,7 @@
 export const NATIONAL_ENERGY_CATALOG_META = Object.freeze({
   "source": "ANEEL — Tarifas de aplicação das distribuidoras de energia elétrica",
   "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
-  "generatedAt": "2026-11-09T18:55:44.091Z",
+  "generatedAt": "2026-12-07T21:58:38.223Z",
   "mode": "aneel-weekly",
   "automaticRules": 103
 });
@@ -111,22 +111,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "cedrap-b1-residencial-convencional-2026-01-01",
+    "id": "cedrap-b1-residencial-convencional-2026-11-30",
     "utility": "energy",
     "provider": "CEDRAP",
     "providerAliases": [
       "CEDRAP"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-29",
-    "ratePerKwh": 1.09084,
+    "validFrom": "2026-11-30",
+    "validUntil": "2027-11-29",
+    "ratePerKwh": 1.21912,
     "components": {
-      "tusdPerMwh": 825.44,
-      "tePerMwh": 265.4
+      "tusdPerMwh": 905.6,
+      "tePerMwh": 313.52
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.549, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.508, DE 27 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -161,22 +161,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "ceee-d-b1-residencial-convencional-2026-01-01",
+    "id": "ceee-d-b1-residencial-convencional-2026-11-22",
     "utility": "energy",
     "provider": "CEEE-D",
     "providerAliases": [
       "CEEE-D"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-21",
-    "ratePerKwh": 0.822,
+    "validFrom": "2026-11-22",
+    "validUntil": "2027-11-21",
+    "ratePerKwh": 1.00431,
     "components": {
-      "tusdPerMwh": 478.63,
-      "tePerMwh": 343.37
+      "tusdPerMwh": 615.33,
+      "tePerMwh": 388.98
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.547, DE 18 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.619, DE 23 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -386,22 +386,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "ceral-anitapolis-b1-residencial-convencional-2026-01-01",
+    "id": "ceral-anitapolis-b1-residencial-convencional-2026-11-30",
     "utility": "energy",
     "provider": "CERAL ANITÁPOLIS",
     "providerAliases": [
       "CERAL ANITÁPOLIS"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-29",
-    "ratePerKwh": 1.0019,
+    "validFrom": "2026-11-30",
+    "validUntil": "2027-11-29",
+    "ratePerKwh": 0.89356,
     "components": {
-      "tusdPerMwh": 780.93,
-      "tePerMwh": 220.97
+      "tusdPerMwh": 679.22,
+      "tePerMwh": 214.34
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.550, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.509, DE 27 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -711,22 +711,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "cerim-b1-residencial-convencional-2026-01-01",
+    "id": "cerim-b1-residencial-convencional-2026-11-30",
     "utility": "energy",
     "provider": "CERIM",
     "providerAliases": [
       "CERIM"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-29",
-    "ratePerKwh": 0.88226,
+    "validFrom": "2026-11-30",
+    "validUntil": "2027-11-29",
+    "ratePerKwh": 0.93006,
     "components": {
-      "tusdPerMwh": 623.06,
-      "tePerMwh": 259.2
+      "tusdPerMwh": 691.17,
+      "tePerMwh": 238.89
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.551, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.510, DE 27 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -786,22 +786,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "cermc-b1-residencial-convencional-2026-01-01",
+    "id": "cermc-b1-residencial-convencional-2026-11-30",
     "utility": "energy",
     "provider": "CERMC",
     "providerAliases": [
       "CERMC"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-29",
-    "ratePerKwh": 0.96908,
+    "validFrom": "2026-11-30",
+    "validUntil": "2027-11-29",
+    "ratePerKwh": 1.01101,
     "components": {
-      "tusdPerMwh": 623.17,
-      "tePerMwh": 345.91
+      "tusdPerMwh": 661.18,
+      "tePerMwh": 349.83
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.552, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.506, DE 27 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1136,22 +1136,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "cetril-b1-residencial-convencional-2026-01-01",
+    "id": "cetril-b1-residencial-convencional-2026-11-30",
     "utility": "energy",
     "provider": "CETRIL",
     "providerAliases": [
       "CETRIL"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-29",
-    "ratePerKwh": 0.90998,
+    "validFrom": "2026-11-30",
+    "validUntil": "2027-11-29",
+    "ratePerKwh": 0.95939,
     "components": {
-      "tusdPerMwh": 652.1,
-      "tePerMwh": 257.88
+      "tusdPerMwh": 710.63,
+      "tePerMwh": 248.76
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.553, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.507, DE 27 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1161,22 +1161,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "chesp-b1-residencial-convencional-2026-01-01",
+    "id": "chesp-b1-residencial-convencional-2026-11-22",
     "utility": "energy",
     "provider": "CHESP",
     "providerAliases": [
       "CHESP"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-21",
-    "ratePerKwh": 0.81975,
+    "validFrom": "2026-11-22",
+    "validUntil": "2027-11-21",
+    "ratePerKwh": 0.78246,
     "components": {
-      "tusdPerMwh": 529.06,
-      "tePerMwh": 290.69
+      "tusdPerMwh": 517.44,
+      "tePerMwh": 265.02
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.545, DE 11 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — DESPACHO Nº 4.373, DE 19 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1711,22 +1711,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "dmed-b1-residencial-convencional-2026-01-01",
+    "id": "dmed-b1-residencial-convencional-2026-11-22",
     "utility": "energy",
     "provider": "DMED",
     "providerAliases": [
       "DMED"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-11-21",
-    "ratePerKwh": 0.61757,
+    "validFrom": "2026-11-22",
+    "validUntil": "2027-11-21",
+    "ratePerKwh": 0.70388,
     "components": {
-      "tusdPerMwh": 396.43,
-      "tePerMwh": 221.14
+      "tusdPerMwh": 483.76,
+      "tePerMwh": 220.12
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.548, DE 18 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 4.369, DE 19 DE NOVEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -2211,22 +2211,22 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "equatorial-pi-b1-residencial-convencional-2026-01-01",
+    "id": "equatorial-pi-b1-residencial-convencional-2026-12-02",
     "utility": "energy",
     "provider": "EQUATORIAL PI",
     "providerAliases": [
       "EQUATORIAL PI"
     ],
     "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-01-01",
-    "validUntil": "2026-12-01",
-    "ratePerKwh": 0.94669,
+    "validFrom": "2026-12-02",
+    "validUntil": "2027-12-01",
+    "ratePerKwh": 1.00533,
     "components": {
-      "tusdPerMwh": 647.22,
-      "tePerMwh": 299.47
+      "tusdPerMwh": 792.79,
+      "tePerMwh": 212.54
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.555, DE 25 DE NOVEMBRO DE 2025",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.621, DE 2 DE DEZEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",

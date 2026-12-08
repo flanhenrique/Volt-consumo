@@ -144,8 +144,8 @@ function bindStaticUi() {
   document.querySelectorAll("[data-action='toggle-theme']").forEach((button) => button.addEventListener("click", toggleTheme));
   document.querySelectorAll("[data-theme-choice]").forEach((button) => button.addEventListener("click", () => setThemePreference(button.dataset.themeChoice)));
   document.querySelectorAll("[data-accent-choice]").forEach((button) => button.addEventListener("click", () => setAccentPreference(button.dataset.accentChoice)));
-  document.querySelectorAll("[data-consumption-type]").forEach((button) => button.addEventListener("click", () => updateView({ consumptionType: button.dataset.consumptionType })));
-  document.querySelectorAll("[data-consumption-period]").forEach((button) => button.addEventListener("click", () => updateView({ consumptionPeriod: button.dataset.consumptionPeriod })));
+  document.querySelectorAll("[data-consumption-type]").forEach((button) => button.addEventListener("click", () => updateView({ consumptionType: button.dataset.consumptionType, consumptionPeriod: "cycle" })));
+  document.getElementById("consumption-chart-period").addEventListener("change", (event) => updateView({ consumptionPeriod: event.target.value }));
   document.querySelectorAll("[data-reading-type]").forEach((button) => button.addEventListener("click", () => selectReadingType(button.dataset.readingType)));
   document.getElementById("reading-type").addEventListener("change", (event) => selectReadingType(event.target.value));
   document.getElementById("reading-photo").addEventListener("change", handleReadingPhoto);

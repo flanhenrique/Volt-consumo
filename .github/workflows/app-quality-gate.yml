@@ -82,6 +82,9 @@ jobs:
     name: Browser startup and Service Worker
     needs: static
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.54.2-noble
+      options: --ipc=host
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -90,8 +93,6 @@ jobs:
           node-version: "24"
       - name: Install test runtime
         run: npm install --no-audit --no-fund
-      - name: Install Chromium and WebKit
-        run: npx playwright install --with-deps chromium webkit
       - name: Run browser acceptance suite
         run: npm run test:browser
       - name: Upload Liquid Glass screenshots

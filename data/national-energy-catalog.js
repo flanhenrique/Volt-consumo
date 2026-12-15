@@ -4,9 +4,9 @@
 export const NATIONAL_ENERGY_CATALOG_META = Object.freeze({
   "source": "ANEEL — Tarifas de aplicação das distribuidoras de energia elétrica",
   "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
-  "generatedAt": "2026-12-07T21:58:38.223Z",
+  "generatedAt": "2026-12-15T05:21:38.174Z",
   "mode": "aneel-weekly",
-  "automaticRules": 103
+  "automaticRules": 101
 });
 
 export const NATIONAL_ENERGY_CATALOG = Object.freeze([
@@ -326,7 +326,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 237.76
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 1.901, DE 26 DE MAIO DE 2026",
+    "source": "ANEEL — DESPACHO Nº 1.901, DE 26 DE MAIO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1476,7 +1476,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 211.96
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.777, DE 30 DE SETEMBRO DE 2026",
+    "source": "ANEEL — DESPACHO Nº 3.777, DE 30 DE SETEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1626,7 +1626,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 328.42
     },
     "automatic": true,
-    "source": "ANEEL — DESPACHO Nº 3.612, DE 16 DE OUTUBRO DE 2026",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.612, DE 16 DE OUTUBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -1736,31 +1736,6 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "eac-b1-residencial-convencional-2026-08-26",
-    "utility": "energy",
-    "provider": "EAC",
-    "providerAliases": [
-      "EAC"
-    ],
-    "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-08-26",
-    "validUntil": "2026-12-12",
-    "ratePerKwh": 0.82971,
-    "components": {
-      "tusdPerMwh": 715.85,
-      "tePerMwh": 113.86
-    },
-    "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.318, DE 24 DE AGOSTO DE 2026",
-    "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
-    "excludes": [
-      "ICMS",
-      "PIS/Cofins",
-      "CIP/COSIP",
-      "bandeira tarifária"
-    ]
-  },
-  {
     "id": "edp-es-b1-residencial-convencional-2026-08-07",
     "utility": "energy",
     "provider": "EDP ES",
@@ -1801,7 +1776,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 332.24
     },
     "automatic": true,
-    "source": "ANEEL — DESPACHO Nº 3.611, DE 16 DE OUTUBRO DE 2026",
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.611, DE 16 DE OUTUBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -2051,7 +2026,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 213.26
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.324, DE 24 DE AGOSTO DE 2026",
+    "source": "ANEEL — DESPACHO Nº 3.324, DE 24 DE AGOSTO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",
@@ -2236,31 +2211,6 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
-    "id": "ero-b1-residencial-convencional-2026-08-26",
-    "utility": "energy",
-    "provider": "ERO",
-    "providerAliases": [
-      "ERO"
-    ],
-    "customerClass": "B1 Residencial — Convencional",
-    "validFrom": "2026-08-26",
-    "validUntil": "2026-12-12",
-    "ratePerKwh": 0.76244,
-    "components": {
-      "tusdPerMwh": 703.59,
-      "tePerMwh": 58.85
-    },
-    "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.320, DE 24 DE AGOSTO DE 2026",
-    "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
-    "excludes": [
-      "ICMS",
-      "PIS/Cofins",
-      "CIP/COSIP",
-      "bandeira tarifária"
-    ]
-  },
-  {
     "id": "ese-b1-residencial-convencional-2026-04-22",
     "utility": "energy",
     "provider": "ESE",
@@ -2326,7 +2276,7 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
       "tePerMwh": 309.51
     },
     "automatic": true,
-    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.323, DE 24 DE AGOSTO DE 2026",
+    "source": "ANEEL — DESPACHO Nº 3.323, DE 24 DE AGOSTO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",

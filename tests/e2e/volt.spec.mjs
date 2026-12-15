@@ -19,6 +19,11 @@ test.beforeEach(async ({ page }) => {
     window.addEventListener("unhandledrejection", (event) => window.__voltUnhandled.push(String(event.reason)));
   });
   await page.route("**/vendor/supabase/supabase.js*", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: fakeSupabase }));
+  // The billing workflow uses fetch directly, independently of the SDK fixture.
+  await page.route(/^https:\/\/[^/]+\.supabase\.co\/rest\/v1\/(?:consumer_units|billing_cycles|unit_meter_readings|bills|bill_components|reconciliations|bill_estimates|regulatory_rules|regulatory_profiles|rule_applications|bill_extractions)(?:\?|$)/, async (route) => {
+    if (route.request().method() !== "GET") return route.abort();
+    await route.fulfill({ json: [] });
+  });
   page.__voltFailures = failures;
 });
 

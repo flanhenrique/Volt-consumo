@@ -6,7 +6,13 @@ const onePixelPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAA
 
 test.beforeEach(async ({ page }) => {
   const failures = [];
-  page.on("console", (message) => { if (message.type() === "error") failures.push(`console.error: ${message.text()}`); });
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const { url, lineNumber } = message.location();
+    const source = url ? url.split(/[?#]/, 1)[0] : "";
+    const location = source ? ` (${source}:${lineNumber + 1})` : "";
+    failures.push(`console.error${location}: ${message.text()}`);
+  });
   page.on("pageerror", (error) => failures.push(`pageerror: ${error.message}`));
   await page.addInitScript(() => {
     window.__voltUnhandled = [];

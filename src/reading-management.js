@@ -1,5 +1,5 @@
-import { calculateConsumptionSummary } from "../packages/consumption-domain/browser/index.js?v=20260825.4";
-import { VOLT_CONFIG } from "../config.js?v=20260825.4";
+import { calculateConsumptionSummary } from "../packages/consumption-domain/browser/index.js?v=20261130.1";
+import { VOLT_CONFIG } from "../config.js?v=20261130.1";
 
 const BUILD = "20260825.1";
 const TABLES = Object.freeze({ energy: "beta_meter_readings", water: "beta_water_readings" });
@@ -11,7 +11,6 @@ let decorateTimer = null;
 let decorating = false;
 let dialog = null;
 
-installStyles();
 installDialog();
 bindStartup();
 
@@ -328,30 +327,6 @@ function setDialogMessage(message, error = false) {
   const element = dialog.querySelector("#reading-management-message");
   element.textContent = message;
   element.dataset.error = String(Boolean(error));
-}
-
-function installStyles() {
-  if (document.querySelector("style[data-volt-reading-management]")) return;
-  const style = document.createElement("style");
-  style.dataset.voltReadingManagement = BUILD;
-  style.textContent = `
-    .reading-management-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--glass-border); }
-    .reading-management-button { display:inline-flex; min-height:2.45rem; padding:.5rem .85rem; align-items:center; justify-content:center; border:1px solid var(--glass-border-strong); border-radius:var(--radius-sm); background:var(--glass-control); color:var(--text-primary); font:inherit; font-size:var(--font-size-sm); font-weight:800; cursor:pointer; }
-    .reading-management-button:hover { border-color:var(--volt-accent); color:var(--volt-accent-strong); }
-    .reading-management-button:disabled { opacity:.55; cursor:wait; }
-    .reading-management-danger { color:#b4232f; }
-    .reading-management-danger:hover { border-color:#d64550; color:#b4232f; }
-    .reading-management-dialog { width:min(92vw, 34rem); max-width:34rem; padding:0; border:0; background:transparent; color:var(--text-primary); }
-    .reading-management-dialog::backdrop { background:rgba(0, 0, 0, .48); backdrop-filter:blur(8px); }
-    .reading-management-dialog .dialog-card { width:100%; box-sizing:border-box; }
-    .reading-management-dialog-actions { display:flex; justify-content:flex-end; gap:var(--space-2); }
-    @media (max-width: 620px) {
-      .reading-management-actions { width:100%; }
-      .reading-management-actions .reading-management-button { flex:1; }
-      .reading-management-dialog-actions { display:grid; grid-template-columns:1fr 1fr; }
-    }
-  `;
-  document.head.append(style);
 }
 
 function toLocalDateTimeInput(iso) {

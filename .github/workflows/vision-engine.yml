@@ -1,0 +1,84 @@
+name: VOLT Vision Java
+on:
+  push:
+    branches: ['feature/volt-vision-engine']
+    paths: ['vision-engine/**', '.github/workflows/vision-engine.yml']
+  pull_request:
+    paths: ['vision-engine/**', '.github/workflows/vision-engine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-test-only
+          POSTGRES_DB: vision_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vision_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core postgresql-client libpostgresql-jdbc-java
+      - run: javac -Xlint:all -d /tmp/volt-vision vision-engine/src/*.java
+      - run: java -Djava.awt.headless=true -cp /tmp/volt-vision VoltVisionTest
+      - name: Queue integration test
+        env:
+          PGPASSWORD: synthetic-test-only
+        run: |
+          psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated;'
+          psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -f vision-engine/sql/queue-prototype.sql
+          psql -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1 -f vision-engine/sql/queue-test.sql
+      - name: Worker integration with synthetic Storage and PostgreSQL
+        env:
+          PGPASSWORD: synthetic-test-only
+        run: java -Djava.awt.headless=true -cp /tmp/volt-vision:/usr/share/java/postgresql.jar QueueWorkerTest
+      - name: Verify concurrent claims with separate PostgreSQL sessions
+        env:
+          PGPASSWORD: synthetic-test-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql=(psql -X -qAt -h localhost -U postgres -d vision_test -v ON_ERROR_STOP=1)
+          "${psql[@]}" <<'SQL'
+          insert into vision_private.jobs(organization_id,consumer_unit_id,photo_id,object_path,engine_version)
+          values (gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'first.png','test'),
+                 (gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'second.png','test');
+          SQL
+
+          sync_dir=$(mktemp -d)
+          export VISION_TEST_SYNC="$sync_dir"
+          "${psql[@]}" > "$sync_dir/first" <<'SQL' &
+          begin;
+          select id from vision_private.claim_job();
+          \! touch "$VISION_TEST_SYNC/claimed"
+          \! timeout 15 bash -c 'until test -f "$VISION_TEST_SYNC/release"; do sleep 0.1; done'
+          commit;
+          SQL
+          first_pid=$!
+          trap 'touch "$sync_dir/release"; wait "$first_pid" || true' EXIT
+          timeout 10 bash -c 'until test -f "$VISION_TEST_SYNC/claimed"; do sleep 0.1; done'
+          second=$(PGOPTIONS='-c statement_timeout=5000' "${psql[@]}" -c 'select id from vision_private.claim_job()')
+          touch "$sync_dir/release"
+          wait "$first_pid"
+          trap - EXIT
+          first=$(cat "$sync_dir/first")
+          [[ -n "$first" && -n "$second" && "$first" != "$second" ]]
+          test "$("${psql[@]}" -c "select count(*) from vision_private.jobs where status='processing' and attempts=1")" = 2
+      - run: docker build -t volt-vision:test vision-engine
+      - run: docker run --rm volt-vision:test VoltVisionTest
+      - name: Verify worker disabled by default
+        run: |
+          if docker run --rm volt-vision:test > /tmp/worker.log 2>&1; then exit 1; fi
+          grep 'Shadow worker disabled' /tmp/worker.log

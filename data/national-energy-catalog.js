@@ -4,9 +4,9 @@
 export const NATIONAL_ENERGY_CATALOG_META = Object.freeze({
   "source": "ANEEL — Tarifas de aplicação das distribuidoras de energia elétrica",
   "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
-  "generatedAt": "2026-12-15T05:21:38.174Z",
+  "generatedAt": "2026-12-21T17:59:28.789Z",
   "mode": "aneel-weekly",
-  "automaticRules": 101
+  "automaticRules": 103
 });
 
 export const NATIONAL_ENERGY_CATALOG = Object.freeze([
@@ -1736,6 +1736,31 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     ]
   },
   {
+    "id": "eac-b1-residencial-convencional-2026-12-12",
+    "utility": "energy",
+    "provider": "EAC",
+    "providerAliases": [
+      "EAC"
+    ],
+    "customerClass": "B1 Residencial — Convencional",
+    "validFrom": "2026-12-12",
+    "validUntil": "2027-12-11",
+    "ratePerKwh": 0.89063,
+    "components": {
+      "tusdPerMwh": 642.02,
+      "tePerMwh": 248.61
+    },
+    "automatic": true,
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.622, DE 11 DE DEZEMBRO DE 2026",
+    "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
+    "excludes": [
+      "ICMS",
+      "PIS/Cofins",
+      "CIP/COSIP",
+      "bandeira tarifária"
+    ]
+  },
+  {
     "id": "edp-es-b1-residencial-convencional-2026-08-07",
     "utility": "energy",
     "provider": "EDP ES",
@@ -2202,6 +2227,31 @@ export const NATIONAL_ENERGY_CATALOG = Object.freeze([
     },
     "automatic": true,
     "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.621, DE 2 DE DEZEMBRO DE 2026",
+    "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
+    "excludes": [
+      "ICMS",
+      "PIS/Cofins",
+      "CIP/COSIP",
+      "bandeira tarifária"
+    ]
+  },
+  {
+    "id": "ero-b1-residencial-convencional-2026-12-12",
+    "utility": "energy",
+    "provider": "ERO",
+    "providerAliases": [
+      "ERO"
+    ],
+    "customerClass": "B1 Residencial — Convencional",
+    "validFrom": "2026-12-12",
+    "validUntil": "2027-12-11",
+    "ratePerKwh": 0.88572,
+    "components": {
+      "tusdPerMwh": 643.6,
+      "tePerMwh": 242.12
+    },
+    "automatic": true,
+    "source": "ANEEL — RESOLUÇÃO HOMOLOGATÓRIA Nº 3.623, DE 11 DE DEZEMBRO DE 2026",
     "sourceUrl": "https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica",
     "excludes": [
       "ICMS",

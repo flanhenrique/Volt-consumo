@@ -21,42 +21,68 @@ export function getCycleContext(preference, now = new Date()) {
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   let start = occurrenceOnOrBefore(today, cycle.start);
-  let end = occurrenceAfter(start, cycle.end);
+  let nextStart = cycleDate(start.getFullYear(), start.getMonth() + 1, cycle.start, false);
+  let end = recurringCycleEnd(start, nextStart, cycle.end);
   if (now > end) {
-    start = occurrenceAfter(start, cycle.start);
-    end = occurrenceAfter(start, cycle.end);
+    start = nextStart;
+    nextStart = cycleDate(start.getFullYear(), start.getMonth() + 1, cycle.start, false);
+    end = recurringCycleEnd(start, nextStart, cycle.end);
   }
-  const previousEnd = new Date(start.getTime() - 1);
+  const previousStart = cycleDate(start.getFullYear(), start.getMonth() - 1, cycle.start, false);
   return {
     preference: cycle,
     current: { start, end },
-    previous: { start: occurrenceOnOrBefore(previousEnd, cycle.start), end: previousEnd },
+    previous: { start: previousStart, end: recurringCycleEnd(previousStart, start, cycle.end) },
+    upcoming: now < start,
     label: formatRange(start, end)
   };
 }
 
-export function consumptionWithinCycle(readings, range) {
-  const fixedConsumption = finiteOrNull(range?.fixedConsumption);
-  if (fixedConsumption != null) return Math.max(0, fixedConsumption);
+function recurringCycleEnd(start, nextStart, endDay) {
+  return new Date(Math.min(+occurrenceAfter(start, endDay), +nextStart - 1));
+}
 
-  const sorted = [...readings].sort((left, right) => Date.parse(left.date) - Date.parse(right.date));
-  const baselineValue = finiteOrNull(range?.baselineValue);
+export function consumptionWithinCycle(readings, range) {
+  return measureCycleConsumption(readings, range).consumption;
+}
+
+export function measureCycleConsumption(readings, range, now = new Date()) {
+  const fixedConsumption = finiteOrNull(range.fixedConsumption);
+  const start = +range.start;
+  const end = Math.min(+range.end, +now);
+  const baselineValue = finiteOrNull(range.baselineValue);
+  const samples = readings
+    .map(({ date, value }) => ({ time: Date.parse(date), value: finiteOrNull(value) }))
+    .filter(({ time, value }) => Number.isFinite(time) && time <= +now && value != null)
+    .sort((left, right) => left.time - right.time);
+
   if (baselineValue != null) {
-    const latest = sorted
-      .filter((item) => new Date(item.date) <= range.end)
-      .filter((item) => Number(item.value) >= baselineValue)
-      .at(-1);
-    return latest ? Math.max(0, Number(latest.value) - baselineValue) : 0;
+    const first = samples.findIndex(({ time }) => time >= start);
+    samples.splice(0, first === -1 ? samples.length : first);
+    if (samples[0]?.time === start) samples.shift();
+    samples.unshift({ time: start, value: baselineValue });
   }
 
-  const base = sorted.filter((item) => new Date(item.date) <= range.start).at(-1);
-  const latest = sorted.filter((item) => new Date(item.date) <= range.end).at(-1);
-  if (base && latest && Date.parse(latest.date) > Date.parse(base.date)) return Math.max(0, Number(latest.value) - Number(base.value));
-  const contained = sorted.filter((item) => {
-    const date = new Date(item.date);
-    return date >= range.start && date <= range.end;
-  });
-  return contained.length >= 2 ? Math.max(0, Number(contained.at(-1).value) - Number(contained[0].value)) : 0;
+  let consumption = 0;
+  let coveredTime = 0;
+  let estimated = false;
+  for (let index = 1; index < samples.length; index += 1) {
+    const previous = samples[index - 1];
+    const current = samples[index];
+    const delta = current.value - previous.value;
+    const duration = current.time - previous.time;
+    const overlap = Math.min(end, current.time) - Math.max(start, previous.time);
+    if (overlap <= 0 || duration <= 0 || delta < 0) continue;
+    consumption += delta * overlap / duration;
+    coveredTime += overlap;
+    estimated ||= overlap < duration;
+  }
+
+  return {
+    consumption: fixedConsumption == null ? consumption : Math.max(0, fixedConsumption),
+    coveredDays: coveredTime / 86400000,
+    status: fixedConsumption != null ? "billed" : coveredTime === 0 ? "missing" : estimated ? "estimated" : "measured"
+  };
 }
 
 function exactCycleContext(preference) {

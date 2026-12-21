@@ -1,6 +1,6 @@
 import { calculateEnergyEstimate, calculateWaterEstimate } from "../packages/consumption-domain/browser/index.js?v=20260825.4";
 import { forecastEnergyBill } from "../packages/consumption-domain/browser/billing-engine.js?v=20260825.4";
-import { consumptionWithinCycle, getCycleContext } from "./cycles.js?v=20260825.4";
+import { consumptionWithinCycle, measureCycleConsumption, getCycleContext } from "./cycles.js?v=20260825.4";
 import { StartupStatus } from "./app-state.js?v=20260825.4";
 import { renderReports } from "./reports.js?v=20260825.4";
 
@@ -142,8 +142,8 @@ function renderIdentity(state, byId) {
 function createConsumptionSnapshot(state) {
   const energyCycle = getCycleContext(state.cycles.energy);
   const waterCycle = getCycleContext(state.cycles.water);
-  const energyConsumption = consumptionWithinCycle(state.readings.energy, energyCycle.current);
-  const waterConsumption = consumptionWithinCycle(state.readings.water, waterCycle.current);
+  const energyConsumption = measureCycleConsumption(state.readings.energy, energyCycle.current);
+  const waterConsumption = measureCycleConsumption(state.readings.water, waterCycle.current);
   const previousEnergy = consumptionWithinCycle(state.readings.energy, energyCycle.previous);
   const previousWater = consumptionWithinCycle(state.readings.water, waterCycle.previous);
   const energy = utilitySnapshot("energy", energyConsumption, state.settings.energy.goal, energyCycle, state.readings.energy, previousEnergy, state);
@@ -151,34 +151,37 @@ function createConsumptionSnapshot(state) {
   return { energy, water, totalCost: energy.cost + water.cost };
 }
 
-function utilitySnapshot(type, consumption, goal, cycle, readings, previousConsumption, state) {
+function utilitySnapshot(type, measurement, goal, cycle, readings, previousConsumption, state) {
+  const { consumption, coveredDays: measuredDays, status: measurementStatus } = measurement;
   const intervals = readingIntervals(readings);
   const dailySeries = buildDailyAverageSeries(readings, cycle.current);
   const rateIntervals = buildDailyRateIntervals(readings, cycle.current);
   const progress = cycleProgress(cycle.current);
   const lastReading = latestReadingForRange(readings, cycle.current);
-  const measuredDays = lastReading ? clampNumber(dayDifference(cycle.current.start, dayStart(lastReading.date)), 0, progress.totalDays) : 0;
-  const fallbackAverage = dailySeries.length ? dailySeries.reduce((total, item) => total + item.value, 0) / dailySeries.length : 0;
-  const average = measuredDays > 0 ? consumption / measuredDays : fallbackAverage;
-  const projectedConsumption = measuredDays > 0 ? Math.max(consumption, average * progress.totalDays) : consumption;
-  const currentEstimate = estimateUtilityCost(type, consumption, state);
-  const projectedEstimate = estimateUtilityCost(type, projectedConsumption, state);
+  const average = measuredDays > 0 ? consumption / measuredDays : 0;
+  const projectedConsumption = measurementStatus === "billed" ? consumption : Math.max(consumption, average * progress.totalDays);
+  const currentEstimate = measurementStatus === "missing" ? { total: 0, source: "Aguardando base de leitura" } : estimateUtilityCost(type, consumption, state);
+  const projectedEstimate = measurementStatus === "missing" ? currentEstimate : estimateUtilityCost(type, projectedConsumption, state);
   const targetDaily = progress.totalDays > 0 && goal > 0 ? goal / progress.totalDays : 0;
   const remainingFromReading = Math.max(0, progress.totalDays - measuredDays);
   const paceToGoal = remainingFromReading > 0 && goal > 0 ? Math.max(0, goal - consumption) / remainingFromReading : 0;
   const ratio = goal > 0 ? consumption / goal : 0;
   const forecastRatio = goal > 0 ? projectedConsumption / goal : 0;
   const previousChange = previousConsumption > 0 ? (projectedConsumption - previousConsumption) / previousConsumption : null;
-  const quality = readingConfidence(lastReading, rateIntervals);
+  const quality = measurementStatus === "missing"
+    ? readingConfidence(null, [])
+    : measurementStatus === "estimated"
+      ? { label: "Moderada", tone: "warning", note: "Parte do consumo foi estimada no limite do ciclo." }
+      : readingConfidence(lastReading, rateIntervals);
   const values = rateIntervals.map((item) => item.value);
   return {
-    type, consumption, goal, ratio, forecastRatio, cycle, readings, intervals, dailySeries, rateIntervals,
+    type, consumption, goal, ratio, forecastRatio, cycle, readings, intervals, dailySeries, rateIntervals, measurementStatus,
     average, projectedConsumption, cost: currentEstimate.total, projectedCost: projectedEstimate.total,
     costSource: currentEstimate.source, targetDaily, paceToGoal, progress, lastReading, measuredDays,
     remainingFromReading, previousConsumption, previousChange, quality,
     maxDaily: values.length ? Math.max(...values) : 0,
     minDaily: values.length ? Math.min(...values) : 0,
-    status: forecastRatio > 1 ? { label: "Previsão acima da meta", tone: "danger" } : forecastRatio >= .9 ? { label: "Próximo da meta", tone: "warning" } : { label: "Dentro da meta", tone: "success" }
+    status: measurementStatus === "missing" ? { label: cycle.upcoming ? "Próximo ciclo" : "Aguardando leituras", tone: "warning" } : forecastRatio > 1 ? { label: "Previsão acima da meta", tone: "danger" } : forecastRatio >= .9 ? { label: "Próximo da meta", tone: "warning" } : { label: "Dentro da meta", tone: "success" }
   };
 }
 
@@ -202,6 +205,9 @@ function renderHome(state, snapshot, byId) {
   if (critical) {
     byId("home-insight-title").textContent = `${utilityLabel(critical)} acima da meta`;
     byId("home-insight-body").textContent = "Revise os intervalos de maior consumo e considere uma nova leitura para confirmar a tendência.";
+  } else if ([snapshot.energy, snapshot.water].some((utility) => utility.measurementStatus === "missing")) {
+    byId("home-insight-title").textContent = "Aguardando leituras";
+    byId("home-insight-body").textContent = "Registre leituras para acompanhar a meta do ciclo.";
   } else if (warning) {
     byId("home-insight-title").textContent = `${utilityLabel(warning)} perto da meta`;
     byId("home-insight-body").textContent = "O consumo entrou na faixa de atenção. Acompanhe as próximas leituras.";
@@ -216,9 +222,9 @@ function renderHome(state, snapshot, byId) {
 function renderUtilityHome(type, utility, byId) {
   const decimals = type === "water" ? 3 : 0;
   const unit = type === "water" ? "m³" : "kWh";
-  byId(`home-${type}-consumption`).textContent = `${formatNumber(utility.consumption, decimals)} ${unit}`;
+  byId(`home-${type}-consumption`).textContent = utility.measurementStatus === "missing" ? "—" : `${formatNumber(utility.consumption, decimals)} ${unit}`;
   byId(`home-${type}-cycle`).textContent = utility.cycle.label;
-  byId(`home-${type}-cost`).textContent = currency(utility.cost);
+  byId(`home-${type}-cost`).textContent = utility.measurementStatus === "missing" ? "—" : currency(utility.cost);
   byId(`home-${type}-goal`).textContent = `${formatNumber(utility.goal, type === "water" ? 1 : 0)} ${unit}`;
   byId(`home-${type}-progress`).style.setProperty("--progress", `${Math.min(Math.max(utility.ratio * 100, 0), 100)}%`);
   const status = byId(`home-${type}-status`);
@@ -233,14 +239,14 @@ function renderConsumption(state, snapshot, byId) {
   const unit = type === "water" ? "m³" : "kWh";
   const trend = consumptionTrend(utility.rateIntervals);
 
-  byId("consumption-total").textContent = formatNumber(utility.consumption, decimals);
+  byId("consumption-total").textContent = utility.measurementStatus === "missing" ? "—" : formatNumber(utility.consumption, decimals);
   byId("consumption-unit").textContent = unit;
-  byId("consumption-total-note").textContent = utility.lastReading ? `Até ${chartDateNumeric(utility.lastReading.date)}` : "Sem leitura no ciclo";
-  byId("consumption-forecast").textContent = `${formatNumber(utility.projectedConsumption, decimals)} ${unit}`;
-  byId("consumption-forecast-note").textContent = forecastGoalNote(utility, decimals, unit);
-  byId("consumption-cost").textContent = currency(utility.cost);
+  byId("consumption-total-note").textContent = utility.measurementStatus === "estimated" ? "Estimado entre leituras de ciclos diferentes" : utility.measurementStatus === "missing" ? "Sem intervalo de leitura suficiente" : utility.lastReading ? `Até ${chartDateNumeric(utility.lastReading.date)}` : "Consumo da fatura";
+  byId("consumption-forecast").textContent = utility.measurementStatus === "missing" ? "—" : `${formatNumber(utility.projectedConsumption, decimals)} ${unit}`;
+  byId("consumption-forecast-note").textContent = utility.measurementStatus === "missing" ? "Aguardando base de leitura" : forecastGoalNote(utility, decimals, unit);
+  byId("consumption-cost").textContent = utility.measurementStatus === "missing" ? "—" : currency(utility.cost);
   byId("consumption-cost-note").textContent = utility.costSource;
-  byId("consumption-forecast-cost").textContent = currency(utility.projectedCost);
+  byId("consumption-forecast-cost").textContent = utility.measurementStatus === "missing" ? "—" : currency(utility.projectedCost);
   byId("consumption-forecast-cost-note").textContent = utility.measuredDays > 0 ? "se o ritmo medido continuar" : "aguardando base de leitura";
 
   byId("consumption-cycle-range").textContent = utility.cycle.label;

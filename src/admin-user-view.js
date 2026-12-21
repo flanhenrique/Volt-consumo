@@ -1,9 +1,9 @@
-import { VOLT_CONFIG } from "../config.js?v=20260825.4";
-import { normalizeCycle } from "./cycles.js?v=20260825.4";
-import { renderLegalBillDetail } from "./bill-detail.js?v=20260825.4";
-import { buildEnergyBillingRules } from "./regulatory-engine.js?v=20260825.4";
-import { normalizeLocality, resolveEnergyTariff } from "./tariff.js?v=20260825.4";
-import { normalizeEnergyBillingReference } from "./volt-service.js?v=20260825.4";
+import { VOLT_CONFIG } from "../config.js?v=20261130.1";
+import { normalizeCycle } from "./cycles.js?v=20261130.1";
+import { renderLegalBillDetail } from "./bill-detail.js?v=20261130.1";
+import { buildEnergyBillingRules } from "./regulatory-engine.js?v=20261130.1";
+import { normalizeLocality, resolveEnergyTariff } from "./tariff.js?v=20261130.1";
+import { normalizeEnergyBillingReference } from "./volt-service.js?v=20261130.1";
 
 const DEFAULT_ENERGY_SETTINGS = Object.freeze({ rate: 0.89456, goal: 250, flag: "yellow", lightingFee: 32 });
 const DEFAULT_WATER_SETTINGS = Object.freeze({ rate: 8, goal: 15, sewerPercent: 100, fixedFee: 0 });
@@ -26,7 +26,6 @@ function boot() {
     return;
   }
 
-  ensureStyles();
   ensureBanner();
   bindCaptureGuards();
   unsubscribe?.();
@@ -434,46 +433,4 @@ function setUsersMessage(message, error = false) {
 function operationMessage(error) {
   const message = String(error?.message || "").trim();
   return message && !message.toLowerCase().includes("jwt") ? message : "Não foi possível concluir a operação agora.";
-}
-
-function ensureStyles() {
-  if (document.getElementById("admin-user-view-styles")) return;
-  const style = document.createElement("style");
-  style.id = "admin-user-view-styles";
-  style.textContent = `
-    .admin-user-view-banner {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      display: flex;
-      margin-bottom: var(--space-4);
-      padding: var(--space-3) var(--space-4);
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      border: 1px solid color-mix(in srgb, var(--volt-accent) 45%, var(--glass-border));
-      border-radius: var(--radius-md);
-      background: color-mix(in srgb, var(--glass-3) 92%, var(--volt-accent) 8%);
-      box-shadow: var(--shadow-sm);
-      backdrop-filter: blur(22px) saturate(145%);
-    }
-    .admin-user-view-copy { display: grid; min-width: 0; gap: .2rem; }
-    .admin-user-view-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .admin-user-view-copy > span:last-child { color: var(--text-secondary); font-size: var(--font-size-xs); }
-    .admin-user-view-actions { display: flex; justify-content: flex-end; }
-    .user-account-item:has(.admin-user-view-actions) { grid-template-columns: minmax(12rem, 1.3fr) minmax(15rem, 1fr) auto auto; }
-    :root[data-admin-user-view="true"] [data-requires-users] { display: none !important; }
-    :root[data-admin-user-view="true"] #dashboard form :disabled,
-    :root[data-admin-user-view="true"] [data-action="open-reading"]:disabled,
-    :root[data-admin-user-view="true"] #invite-user:disabled { opacity: .58; cursor: not-allowed; }
-    @media (max-width: 900px) {
-      .admin-user-view-banner { position: static; align-items: stretch; flex-direction: column; }
-      .admin-user-view-banner .secondary-button { width: 100%; }
-      .user-account-item:has(.admin-user-view-actions) { grid-template-columns: 1fr auto; }
-      .user-account-item:has(.admin-user-view-actions) .user-account-metadata { grid-column: 1 / -1; }
-      .admin-user-view-actions { grid-column: 1 / -1; justify-content: stretch; }
-      .admin-user-view-actions .secondary-button { width: 100%; }
-    }
-  `;
-  document.head.append(style);
 }
